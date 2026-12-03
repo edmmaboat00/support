@@ -85,6 +85,12 @@
   .tier.featured { border-color: var(--accent); }
   .tier.featured .name { color: var(--accent); }
   .tier.other .amount { font-size: 18px; padding: 5px 0 3px; }
+  .tier.wide { flex-direction: row; justify-content: center; gap: 10px; margin-top: 10px; padding: 12px; }
+  .tier.wide .amount { padding: 0; }
+  .tier.wide .per { margin: 0; }
+  #paystack .note { margin-top: 12px; }
+  .github-line { margin: 22px 4px 0; padding-top: 16px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
+  .github-line a { color: inherit; }
 
   .note {
     margin: 26px 4px 0;
@@ -92,6 +98,16 @@
   }
   .note a { color: inherit; }
   .thanks { margin-top: 18px; text-align: center; font-weight: 600; }
+  .tier.soon { cursor: default; opacity: .72; }
+  .tier.soon:hover { transform: none; border-color: var(--line); box-shadow: var(--shadow); }
+  .tier.featured.soon:hover { border-color: var(--accent); }
+  .soon-note { color: var(--accent); font-weight: 600; }
+  h2.now { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--text); text-align: center; }
+  .foot { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--muted); }
+  .foot p { margin: 0 0 4px; }
+  .foot a { color: inherit; }
+  .foot b { color: var(--text); }
+  .foot a[href^="tel:"] { white-space: nowrap; }
 
   @media (max-width: 380px) {
     .grid { gap: 8px; }
@@ -108,9 +124,42 @@
     <p>Read Aloud, Video Downloader, Web to PDF and more: free, no ads, no tracking. Pick an amount below.</p>
   </header>
 
+  <!-- Card / Mobile Money through Paystack: no account needed. Each button is its own Paystack
+       payment page (paystack.com/pay/...). Until every link is filled in, the prices show as "opening soon". -->
+  <section id="paystack">
+    <h2>Card or Mobile Money · no account needed</h2>
+    <div class="grid">
+      <a class="tier" data-paystack href="">
+        <span class="emoji" aria-hidden="true">☕</span>
+        <span class="amount">GH₵ 35</span><span class="per">about $3</span>
+        <span class="name">A coffee</span>
+      </a>
+      <a class="tier featured" data-paystack href="">
+        <span class="emoji" aria-hidden="true">💛</span>
+        <span class="amount">GH₵ 60</span><span class="per">about $5</span>
+        <span class="name">Two coffees</span>
+      </a>
+      <a class="tier" data-paystack href="">
+        <span class="emoji" aria-hidden="true">🎁</span>
+        <span class="amount">GH₵ 120</span><span class="per">about $10</span>
+        <span class="name">Big thanks</span>
+      </a>
+    </div>
+    <a class="tier other wide" data-paystack href="">
+      <span class="amount">✏️ Other amount</span><span class="per">you choose</span>
+    </a>
+    <p class="note">Visa, Mastercard or Mobile Money (MTN, Telecel, AirtelTigo) through Paystack, from any country. Amounts are in Ghana cedis; your bank converts them.</p>
+    <p class="note soon-note" id="paystack-soon">Card and Mobile Money checkout opens soon. Until then, you can use GitHub Sponsors below.</p>
+    <p class="github-line">Have a GitHub account? You can also <a href="https://github.com/sponsors/edmmaboat00">sponsor me on GitHub</a>, once or monthly.</p>
+  </section>
+
+  <!-- GitHub Sponsors tiers: shown until the Paystack links exist, then replaced by the one-line
+       link above. -->
+  <div id="github-tiers">
+  <h2 class="now">Available now with a GitHub account</h2>
   <h2>Just once</h2>
   <div class="grid">
-    <a class="tier featured" href="https://github.com/sponsors/edmmaboat00/sponsorships?tier_id=685844">
+    <a class="tier" href="https://github.com/sponsors/edmmaboat00/sponsorships?tier_id=685844">
       <span class="emoji" aria-hidden="true">☕</span>
       <span class="amount">$5</span><span class="per">one time</span>
       <span class="name">A coffee</span>
@@ -147,7 +196,29 @@
   </div>
 
   <p class="note">Safe card payment through <a href="https://github.com/sponsors/edmmaboat00?frequency=one-time">GitHub Sponsors</a>. You'll need a free GitHub account.</p>
+  </div>
   <p class="thanks">Thank you! 🙏</p>
+  <footer class="foot">
+    <p><b>Emmanuel Boateng</b> · Market Street, New Abirem, Eastern Region, Ghana</p>
+    <p><a href="mailto:emmaboat45@gmail.com">emmaboat45@gmail.com</a> · <a href="tel:+233249476705">+233 24 947 6705</a></p>
+    <p>Support payments are voluntary; the extensions stay free. Paystack emails your receipt right away.</p>
+    <p class="foot-links"><a href="https://edmmaboat00.github.io/">Home</a> · <a href="https://edmmaboat00.github.io/terms.html">Terms</a> · <a href="https://edmmaboat00.github.io/refunds.html">Refund Policy</a> · <a href="https://edmmaboat00.github.io/privacy.html">Privacy</a> · <a href="https://edmmaboat00.github.io/contact.html">Contact</a></p>
+  </footer>
 </main>
+<script>
+  // Once every Paystack button has its payment-page link, Paystack is the whole page and GitHub
+  // Sponsors shrinks to one line. Until then the Paystack prices show as "opening soon" (not
+  // clickable) and the GitHub tiers stay below them.
+  (() => {
+    const links = [...document.querySelectorAll('[data-paystack]')];
+    if (links.length && links.every((a) => a.getAttribute('href'))) {
+      document.getElementById('github-tiers').hidden = true;
+      document.getElementById('paystack-soon').hidden = true;
+    } else {
+      links.forEach((a) => { a.removeAttribute('href'); a.classList.add('soon'); a.setAttribute('aria-disabled', 'true'); });
+      document.querySelector('.github-line').hidden = true;
+    }
+  })();
+</script>
 </body>
 </html>
